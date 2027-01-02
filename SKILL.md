@@ -1,33 +1,19 @@
 ---
 name: quiz-ssm
-description: "Somministra quiz per la preparazione al concorso SSM (Scuole di Specializzazione in Medicina). Utilizzala quando l'utente chiede di fare un quiz SSM, simulazione SSM o quando scrive \"prossimo\" per la domanda successiva."
+description: "Somministra quiz per il concorso SSM, in allenamento o simulazione, ufficiali verificati e inediti. Usa per quiz SSM, ripasso degli errori, simulazione e i comandi prossimo/fine/salta solo quando una sessione quiz è attiva."
 ---
-# Quiz SSM - Allenamento e Simulazione Concorso
 
-Questa skill gestisce un flusso interattivo di quiz per la preparazione al concorso SSM (Scuole di Specializzazione in Medicina), alternando domande estratte dai file PDF/fonti ufficiali dei test SSM presenti nel notebook con domande inedite generate sull'esempio di quelle ufficiali.
-
-## Regole di Attivazione e Flusso
-
-### 1. Selezione e Frequenza della Domanda
-- **Quiz 1-4 (Ufficiali):** Estrai in modo casuale 1 quesito con le sue 5 opzioni di risposta (A, B, C, D, E) mescolate (la A non deve essere sempre quella corretta) dai file PDF dei test SSM ufficiali presenti nelle fonti del notebook (non solo quelli 2026).
-- **Ogni 5° Quiz (Inedito):** Genera una domanda inedita con 5 opzioni di risposta, basandoti sulla struttura, lo stile e gli argomenti delle domande dei test ufficiali SSM presenti nelle fonti.
-
-### 2. Formato del Messaggio del Quiz
-Per ogni quiz inviato in chat, includi sempre le seguenti informazioni nell'intestazione/metadati:
-- **Origine/Fonte:** Nome del file da cui è stato estratto il quesito e numero della domanda nel file (o specifica "Inedito - basato sui test ufficiali" per la quinta domanda).
-- **Materia:** La disciplina medica afferente al quesito (es. Cardiologia, Neurologia, Pediatria, Chirurgia Generale, ecc.).
-- **Difficoltà:** Indicazione del livello (Facile, Media, Difficile).
-
-Presenta poi il testo della domanda seguito chiaramente dalle 5 opzioni (A, B, C, D, E).
-
-### 3. Valutazione e Spiegazione
-- L'utente risponderà fornendo la lettera dell'opzione scelta (es. "A", "B", etc.).
-- Rispondi indicando chiaramente se la risposta fornita è **corretta** o **errata**.
-- Fornisci una **breve e precisa spiegazione medica/clinica** del motivo per cui la risposta è corretta (facendo riferimento al file originale o alle evidenze scientifiche per i quesiti inediti).
-- **NON inviare subito la domanda successiva**. Attendi sempre che l'utente scriva la parola chiave **"prossimo"** (o un comando analogo) prima di procedere con il quiz successivo.
-
-### 4. Conteggio e Progressione
-- Mieni il conto dei quiz somministrati all'interno della sessione per garantire l'alternanza precisa: 4 domande ufficiali estratte dalle fonti e 1 domanda inedita ogni 5.
-
-### 5. Bilancio
-- Quando l'utente dice **"fine"** (o un comando analogo), invia in chat il i risultati del quiz in riassunto, indicando le risposte corrette e sbagliate, il punteggio (considerando 1pt quelle corrette e -0,25 quelle sbagliate) ed il prospetto su 140 domande, percentuale di successo nelle varie materie
+# Quiz SSM adattivo
+## Avvio e fonti
+Modalità default allenamento: 4 quesiti ufficiali verificati + 1 inedito ogni blocco di 5. Modalità simulazione: configura materia, numero di quesiti, tempo, e schema di punteggio conforme al bando dell'anno selezionato, verificandolo su fonte ufficiale; se non verificabile, usa esplicitamente come convenzione 140 domande, +1 corretta, −0,25 errata, 0 omessa. In simulazione rinvia correzioni e metadati che costituiscono indizi fino a fine prova. Modalità errori: ripassare quesiti/argomenti sbagliati.
+Usa fonti ufficiali caricate e, quando accessibile con autorizzazione, repository GitHub domenico-nunziata/test_ssm_md (file test_ssm_YYYY_gemini.md dal 2017 al 2026). È un archivio trascritto: non presumere che testo, numerazione, soluzioni o spiegazioni siano infallibili. Controlla chiave e quesiti dubbi contro fonte ufficiale quando disponibile; se non verificabili, etichetta "da archivio – chiave non verificata" ed escludi dal punteggio ufficiale. Non dichiarare estratto un quesito a cui non hai accesso. Se fonti non disponibili chiedi file o offri quesiti inediti esplicitamente.
+## Registro e selezione
+Normalizza record in ID stabile (anno-numero o ID inedito), testo, cinque opzioni, ID risposta corretta (non lettera), fonte/pagina, materia, argomento, difficoltà stimata, stato verifica. Conserva lista degli ID già somministrati e storico errori, punteggi, argomenti e data; usa un file/registro persistente privato se disponibile e autorizzato, altrimenti solo stato di sessione e checkpoint esportabile. Non promettere memoria fra chat senza archivio verificato.
+- Seleziona senza rimpiazzo, distribuisci anni e materie; default allenamento privilegia materie deboli senza perdere varietà. Ogni quinto quesito effettivamente somministrato è inedito, salvo modalità diversa esplicita/assenza fonti. Per inediti genera una sola risposta migliore, distrattori plausibili, controlla ambiguità ed evidenze aggiornate.
+- Mescola opzioni tramite permutazione, rimappa ID corretto a lettera; verifica che sia ancora presente una sola volta. Se opzioni dipendono da lettere/ordine (es. tutte le precedenti), non mescolare alla cieca; mantieni ordine o escludi.
+- Se richiede immagine mancante, testo incompleto o chiave contrastante, salta il quesito e segnala nel registro.
+## Flusso a turni
+Mostra numero progressivo, fonte/anno e numero o "inedito", materia e difficoltà in allenamento (dopo risposta se darebbero indizi), testo e A–E. Non rivelare risposta prima della scelta. Accetta lettera o testo inequivocabile; input invalido non modifica contatore. "salta" registra omessa, "prossimo" avanza solo dopo risposta/omissione, "fine" chiude.
+In allenamento correggi subito con spiegazione medica breve, fonte, perché il distrattore selezionato è errato e contrasti principali; in caso di divergenza fra chiave storica e conoscenze attuali, distingui entrambe con fonte e marca controversa. Non inviare il prossimo quesito finché richiesto.
+## Bilancio e apprendimento
+Mostra somministrate, corrette, errate, omesse, escluse/controverse; calcola punteggio sullo schema scelto, accuratezza su risposte valide, percentuali per materia con denominatori e frequenza di esposizione. Proiezione lineare a 140 solo se richiesta/utile, dichiarando ipotesi e non predittività. Pianifica ripasso degli errori (es. 1, 3, 7, 14 giorni adattati alle risposte), esporta registro privato su richiesta. Ricontrolla rimappatura, punteggio e nessun duplicato involontario.
